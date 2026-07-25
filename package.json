@@ -1,0 +1,48 @@
+{
+  "name": "we-made-for-more",
+  "version": "3.0.0",
+  "description": "WE MADE FOR MORE - Desktop Application for Attendance & Grading",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win",
+    "build": "electron-builder"
+  },
+  "keywords": [
+    "school",
+    "attendance",
+    "grading",
+    "qr"
+  ],
+  "author": "WE MADE FOR MORE",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.2.0",
+    "electron-builder": "^24.9.0"
+  },
+  "build": {
+    "appId": "com.wemadeformore.app",
+    "productName": "WE MADE FOR MORE",
+    "mac": {
+      "category": "public.app-category.education",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "files": [
+      "index.html",
+      "style.css",
+      "app.js",
+      "main.js",
+      "package.json"
+    ]
+  }
+}

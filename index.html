@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="app-title-tag">WE MADE FOR MORE - ប្រព័ន្ធគ្រប់គ្រងវត្តមាន និងពិន្ទុ</title>
+    <link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon">
+    
+    <!-- Google Fonts: Kantumruy Pro & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300..700;1,300..700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons (Local Offline) -->
+    <script src="lib/lucide.min.js"></script>
+    
+    <!-- QR Code Scanner & Generator Libraries (Local Offline) -->
+    <script src="lib/html5-qrcode.min.js"></script>
+    <script src="lib/qrious.min.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- LOGIN SCREEN OVERLAY -->
+    <div id="login-overlay" class="login-overlay">
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="logo-icon" id="login-logo-icon">
+                    <i data-lucide="graduation-cap"></i>
+                </div>
+                <h2 id="login-school-name">WE MADE FOR MORE</h2>
+                <span id="login-school-tagline">ប្រព័ន្ធគ្រប់គ្រងសាលារៀន</span>
+            </div>
+            <form id="login-form" onsubmit="event.preventDefault(); handleLogin();">
+                <div class="form-group">
+                    <label for="login-username" data-i18n="lbl_username">ឈ្មោះអ្នកប្រើប្រាស់ (Username)</label>
+                    <input type="text" id="login-username" class="form-input" value="admin" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password" data-i18n="lbl_password">ពាក្យសម្ងាត់ (Password)</label>
+                    <input type="password" id="login-password" class="form-input" value="123" required>
+                </div>
+                <div id="login-error" class="login-error-msg d-none"></div>
+                <button type="submit" class="btn btn-primary btn-large w-100 mt-4" data-i18n="btn_login">
+                    <i data-lucide="log-in"></i>
+                    <span>ចូលប្រព័ន្ធ (Login)</span>
+                </button>
+                <p class="login-hint" data-i18n="login_hint">Admin: admin / 123 | Teacher: teacher1 / 123</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="app-container d-none" id="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon" id="sidebar-logo-container">
+                    <i data-lucide="graduation-cap"></i>
+                </div>
+                <div class="logo-text">
+                    <h1 id="sidebar-school-name">WE MADE FOR MORE</h1>
+                    <span id="sidebar-school-tagline">ប្រព័ន្ធគ្រប់គ្រងថ្នាក់រៀន</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-view="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span data-i18n="nav_dashboard">ផ្ទាំងគ្រប់គ្រង</span>
+                </button>
+                <button class="nav-item" data-view="classes">
+                    <i data-lucide="users"></i>
+                    <span data-i18n="nav_classes">គ្រប់គ្រងថ្នាក់ & សិស្ស</span>
+                </button>
+                <button class="nav-item" data-view="scanner">
+                    <i data-lucide="qr-code"></i>
+                    <span data-i18n="nav_scanner">ស្កេនវត្តមាន (QR Scan)</span>
+                </button>
+                <button class="nav-item" data-view="grading">
+                    <i data-lucide="award"></i>
+                    <span data-i18n="nav_grading">គ្រប់គ្រងពិន្ទុ</span>
+                </button>
+                <button class="nav-item" data-view="reports">
+                    <i data-lucide="file-spreadsheet"></i>
+                    <span data-i18n="nav_reports">របាយការណ៍ & ទាញយក</span>
+                </button>
+                <button class="nav-item" data-view="settings" id="nav-item-settings">
+                    <i data-lucide="settings"></i>
+                    <span data-i18n="nav_settings">ការកំណត់ & គណនី</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="teacher-profile">
+                    <div class="avatar" id="user-avatar-container">
+                        <span id="user-avatar-text">AD</span>
+                    </div>
+                    <div class="info">
+                        <h4 id="user-display-name">Admin</h4>
+                        <span id="user-display-role" data-i18n="role_admin">អ្នកគ្រប់គ្រង</span>
+                    </div>
+                    <button class="btn-logout" id="btn-logout" title="ចាកចេញ (Logout)">
+                        <i data-lucide="log-out"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-title">
+                    <h2 id="current-view-title" data-i18n="title_dashboard">ផ្ទាំងគ្រប់គ្រងទូទៅ</h2>
+                    <p id="current-view-desc" data-i18n="desc_dashboard">ទិដ្ឋភាពទូទៅនៃសកម្មភាព និងស្ថិតិសិស្សថ្ងៃនេះ</p>
+                </div>
+                <div class="header-actions">
+                    <!-- Language Switcher -->
+                    <div class="lang-switcher">
+                        <button class="lang-btn active" id="lang-km" onclick="setLanguage('km')">🇰🇭 KM</button>
+                        <button class="lang-btn" id="lang-en" onclick="setLanguage('en')">🇬🇧 EN</button>
+                    </div>
+
+                    <div class="date-display">
+                        <i data-lucide="calendar"></i>
+                        <span id="live-date">ថ្ងៃសុក្រ, ២៤ កក្កដា ២០២៦</span>
+                    </div>
+                    <button class="theme-toggle" id="theme-toggle-btn" title="ប្តូរពណ៌ផ្ទៃក្រោយ">
+                        <i data-lucide="moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic Views Container -->
+            <div class="view-content-wrapper">
+                
+                <!-- VIEW: DASHBOARD -->
+                <section id="view-dashboard" class="app-view active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon class-color">
+                                <i data-lucide="book-open"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 data-i18n="stat_total_classes">ថ្នាក់រៀនសរុប</h3>
+                                <p class="stat-value" id="dash-total-classes">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon student-color">
+                                <i data-lucide="user-check"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 data-i18n="stat_total_students">សិស្សសរុប</h3>
+                                <p class="stat-value" id="dash-total-students">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon attendance-color">
+                                <i data-lucide="calendar-check-2"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 data-i18n="stat_attendance_today">វត្តមានថ្ងៃនេះ</h3>
+                                <p class="stat-value" id="dash-attendance-rate">0%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-details-grid">
+                        <div class="details-card main-chart-card">
+                            <div class="card-header">
+                                <h3 data-i18n="dash_class_attendance">វត្តមានតាមថ្នាក់ថ្ងៃនេះ</h3>
+                                <i data-lucide="trending-up"></i>
+                            </div>
+                            <div class="card-body">
+                                <div class="class-attendance-list" id="dash-class-attendance-list">
+                                    <div class="empty-state">
+                                        <i data-lucide="info"></i>
+                                        <p data-i18n="empty_dashboard">មិនទាន់មានទិន្នន័យថ្នាក់រៀននៅឡើយទេ។ សូមបង្កើតថ្នាក់ និងបញ្ចូលវត្តមានសិស្ស។</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="details-card log-card">
+                            <div class="card-header">
+                                <h3 data-i18n="dash_recent_scans">សកម្មភាពស្កេនវត្តមានថ្មីៗ</h3>
+                                <span class="badge live-badge">Live</span>
+                            </div>
+                            <div class="card-body">
+                                <ul class="activity-log-list" id="dash-recent-scans">
+                                    <li class="empty-log" data-i18n="no_scans_today">មិនទាន់មានការស្កេននៅឡើយទេ</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Offline Analytics & Charts Card -->
+                    <div class="details-card style-grid-full mt-4">
+                        <div class="card-header">
+                            <h3><i data-lucide="bar-chart-3" style="vertical-align: middle; margin-right: 8px; color: var(--primary);"></i> ក្រាហ្វវិភាគតាមថ្ងៃ និងតាមថ្នាក់ (Analytics by Day & Class)</h3>
+                            <i data-lucide="pie-chart"></i>
+                        </div>
+                        <div class="card-body">
+                            <!-- Filter Bar for Charts -->
+                            <div class="filter-grid mb-4" style="background: var(--bg-secondary); padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border-color);">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label for="select-chart-class" style="font-size:0.8rem; font-weight:bold;">ជ្រើសរើសថ្នាក់រៀន ៖</label>
+                                    <select id="select-chart-class" class="form-input">
+                                        <option value="all">គ្រប់ថ្នាក់រៀនសរុប (All Classes)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label for="input-chart-date" style="font-size:0.8rem; font-weight:bold;">ជ្រើសរើសកាលបរិច្ឆេទ ៖</label>
+                                    <input type="date" id="input-chart-date" class="form-input">
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+                                <!-- Chart 1: Attendance Rate by Day & Class -->
+                                <div style="background: var(--bg-secondary); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center;">
+                                    <h4 id="chart-attendance-title" style="font-size: 0.9rem; margin-bottom: 12px; color: var(--text-primary); font-weight: 700;">📊 ភាគរយវត្តមានសិស្ស</h4>
+                                    <canvas id="chart-attendance-pie" width="220" height="180" style="max-width: 100%; height: auto; margin: 0 auto; display: block;"></canvas>
+                                    <div id="legend-attendance-pie" class="mt-3" style="display: flex; justify-content: center; gap: 16px; font-size: 0.8rem; font-weight: 600;"></div>
+                                </div>
+
+                                <!-- Chart 2: Grade Performance Analytics -->
+                                <div style="background: var(--bg-secondary); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center;">
+                                    <h4 id="chart-grades-title" style="font-size: 0.9rem; margin-bottom: 12px; color: var(--text-primary); font-weight: 700;">🏆 ការបែងចែកកម្រិតពិន្ទុសិស្ស</h4>
+                                    <canvas id="chart-grades-bar" width="260" height="180" style="max-width: 100%; height: auto; margin: 0 auto; display: block;"></canvas>
+                                    <div id="legend-grades-bar" class="mt-3" style="display: flex; justify-content: center; gap: 12px; font-size: 0.75rem; font-weight: 600; flex-wrap: wrap;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: CLASSES -->
+                <section id="view-classes" class="app-view">
+                    <div class="action-bar">
+                        <div class="search-box">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="search-class" placeholder="ស្វែងរកថ្នាក់រៀន..." data-i18n-ph="ph_search_class">
+                        </div>
+                        <button class="btn btn-primary admin-only" id="btn-add-class">
+                            <i data-lucide="plus"></i>
+                            <span data-i18n="btn_add_class">បង្កើតថ្នាក់រៀនថ្មី</span>
+                        </button>
+                    </div>
+
+                    <div class="classes-grid" id="classes-list-container">
+                        <!-- Classes populated via JavaScript -->
+                    </div>
+
+                    <!-- Single Class Detail View -->
+                    <div class="class-detail-container d-none" id="class-detail-view">
+                        <div class="detail-header">
+                            <button class="btn btn-secondary btn-icon-only" id="btn-back-to-classes">
+                                <i data-lucide="arrow-left"></i>
+                            </button>
+                            <div class="detail-header-info">
+                                <h3 id="detail-class-name">ថ្នាក់រៀន</h3>
+                                <p id="detail-class-stats">សិស្សសរុប៖ ០ នាក់</p>
+                            </div>
+                            <div class="detail-actions">
+                                <button class="btn btn-secondary" id="btn-send-absent-summary" style="background:#0088cc; color:white; border:none;" title="ផ្ញើសារសរុបសិស្សអវត្តមានទៅ Telegram">
+                                    <i data-lucide="send"></i>
+                                    <span>ផ្ញើសារអវត្តមានសរុប</span>
+                                </button>
+                                <button class="btn btn-secondary admin-only" id="btn-edit-class">
+                                    <i data-lucide="edit"></i>
+                                    <span data-i18n="btn_edit_class">កែសម្រួលថ្នាក់</span>
+                                </button>
+                                <button class="btn btn-success" id="btn-print-qrs">
+                                    <i data-lucide="printer"></i>
+                                    <span data-i18n="btn_print_qr">បោះពុម្ពកាត QR</span>
+                                </button>
+                                <button class="btn btn-secondary admin-only" id="btn-import-students">
+                                    <i data-lucide="file-down"></i>
+                                    <span data-i18n="btn_import_students">នាំចូលសិស្ស (Import)</span>
+                                </button>
+                                <button class="btn btn-primary admin-only" id="btn-add-student">
+                                    <i data-lucide="user-plus"></i>
+                                    <span data-i18n="btn_add_student">បន្ថែមសិស្ស</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="students-table-card">
+                            <table class="students-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="tbl_id">លេខសម្គាល់</th>
+                                        <th data-i18n="tbl_name">គោត្តនាម-នាម</th>
+                                        <th data-i18n="tbl_gender">ភេទ</th>
+                                        <th data-i18n="tbl_phone">លេខទូរស័ព្ទអាណាព្យាបាល</th>
+                                        <th data-i18n="tbl_dob">ថ្ងៃខែឆ្នាំកំណើត</th>
+                                        <th data-i18n="tbl_qr">កាត QR</th>
+                                        <th data-i18n="tbl_actions" class="admin-only">សកម្មភាព</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="students-table-body">
+                                    <!-- Students dynamic list -->
+                                </tbody>
+                            </table>
+                            <div id="students-empty-state" class="empty-state d-none">
+                                <i data-lucide="user-x"></i>
+                                <p data-i18n="empty_students">មិនទាន់មានសិស្សក្នុងថ្នាក់នេះនៅឡើយទេ។ សូមបន្ថែមសិស្សថ្មី!</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: SCANNER -->
+                <section id="view-scanner" class="app-view">
+                    <div class="scanner-layout">
+                        <div class="scanner-left">
+                            <div class="scanner-card">
+                                <div class="scanner-camera-controls">
+                                    <select id="camera-select" class="form-select">
+                                        <option value="">កំពុងស្វែងរកកាមេរ៉ា...</option>
+                                    </select>
+                                    <button class="btn btn-primary" id="btn-toggle-scanner">
+                                        <i data-lucide="video"></i>
+                                        <span data-i18n="btn_open_camera">បើកកាមេរ៉ា</span>
+                                    </button>
+                                </div>
+                                
+                                <div class="scanner-preview-container">
+                                    <div id="qr-reader"></div>
+                                    <div class="scanner-overlay">
+                                        <div class="scanner-target-box"></div>
+                                        <p class="scanner-instruction" data-i18n="scan_instruction">ដាក់កាត QR របស់សិស្សឱ្យចំប្រអប់ដើម្បីស្កេន</p>
+                                    </div>
+                                </div>
+
+                                <div class="attendance-options-card">
+                                    <h4 data-i18n="scan_mode_heading">របៀបស្កេនវត្តមាន៖</h4>
+                                    <div class="radio-group">
+                                        <label class="radio-label">
+                                            <input type="radio" name="scan-mode" value="auto" checked>
+                                            <span class="status-btn auto-btn" data-i18n="mode_auto">⚡ ស្វ័យប្រវត្តតាមម៉ោង (Auto)</span>
+                                        </label>
+                                        <label class="radio-label">
+                                            <input type="radio" name="scan-mode" value="manual">
+                                            <span class="status-btn manual-btn" data-i18n="mode_manual">✋ កំណត់ដោយដៃ (Manual)</span>
+                                        </label>
+                                    </div>
+
+                                    <div id="manual-status-group" class="radio-group mt-4 d-none">
+                                        <label class="radio-label">
+                                            <input type="radio" name="scan-status" value="present" checked>
+                                            <span class="status-btn present-btn" data-i18n="status_present">វត្តមាន</span>
+                                        </label>
+                                        <label class="radio-label">
+                                            <input type="radio" name="scan-status" value="late">
+                                            <span class="status-btn late-btn" data-i18n="status_late">យឺត</span>
+                                        </label>
+                                        <label class="radio-label">
+                                            <input type="radio" name="scan-status" value="excused">
+                                            <span class="status-btn excused-btn" data-i18n="status_excused">ច្បាប់</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="scanner-right">
+                            <div class="details-card">
+                                <div class="card-header">
+                                    <h3 data-i18n="last_scan_result">លទ្ធផលស្កេនចុងក្រោយ</h3>
+                                    <i data-lucide="scan-face"></i>
+                                </div>
+                                <div class="card-body">
+                                    <div class="scanned-student-info" id="scanned-student-info-box">
+                                        <div class="scan-placeholder">
+                                            <i data-lucide="camera" class="bounce-icon"></i>
+                                            <p data-i18n="waiting_scan">រង់ចាំការស្កេនកាត QR...</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="details-card mt-4">
+                                <div class="card-header">
+                                    <h3 data-i18n="scanned_today">វត្តមានដែលបានស្រង់ថ្ងៃនេះ</h3>
+                                    <span class="badge" id="scanned-count-badge">០ នាក់</span>
+                                </div>
+                                <div class="card-body scroll-y">
+                                    <ul class="scanned-attendance-list" id="scanned-attendance-list">
+                                        <li class="empty-log" data-i18n="no_scans_today">មិនទាន់មានការស្កេនវត្តមានថ្ងៃនេះទេ</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: GRADING (MASTER ALL-SCORES TABLE) -->
+                <section id="view-grading" class="app-view">
+                    <div class="grading-control-bar">
+                        <div class="form-group-inline">
+                            <label for="grading-class-select" data-i18n="lbl_select_class">ជ្រើសរើសថ្នាក់៖</label>
+                            <select id="grading-class-select" class="form-select">
+                                <option value="">-- ជ្រើសរើសថ្នាក់រៀន --</option>
+                            </select>
+                        </div>
+                        <div class="form-group-inline d-none" id="grading-actions-group">
+                            <button class="btn btn-secondary" id="btn-add-assignment">
+                                <i data-lucide="plus"></i>
+                                <span data-i18n="btn_add_asg">បន្ថែមជួរឈរពិន្ទុថ្មី</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="grading-table-container" class="grading-table-wrapper d-none">
+                        <div class="grading-header">
+                            <h3 id="grading-title-display">តារាងពិន្ទុរួម (Master Gradebook Table)</h3>
+                            <button class="btn btn-primary" id="btn-save-grades">
+                                <i data-lucide="save"></i>
+                                <span data-i18n="btn_save_grades">រក្សាទុកពិន្ទុ</span>
+                            </button>
+                        </div>
+                        <div class="scroll-x">
+                            <table class="grading-table" id="master-grading-table">
+                                <thead id="grading-table-head">
+                                    <!-- Dynamic Columns -->
+                                </thead>
+                                <tbody id="grading-table-body">
+                                    <!-- Dynamic Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="grading-empty-state" class="empty-state">
+                        <i data-lucide="award" class="large-icon"></i>
+                        <p data-i18n="empty_grading">សូមជ្រើសរើសថ្នាក់រៀន ដើម្បីគ្រប់គ្រង និងបញ្ចូលពិន្ទុសិស្ស។</p>
+                    </div>
+                </section>
+
+                <!-- VIEW: REPORTS & EXPORT -->
+                <section id="view-reports" class="app-view">
+                    <div class="reports-container">
+                        <div class="report-filters-card">
+                            <h3 data-i18n="report_title">ទាញយករបាយការណ៍រួម</h3>
+                            <p class="text-secondary" data-i18n="report_subtitle">ជ្រើសរើសថ្នាក់រៀន និងប្រភេទរបាយការណ៍ដើម្បីទាញយកជាឯកសារ Excel/Google Sheet</p>
+                            
+                            <div class="filter-grid">
+                                <div class="form-group">
+                                    <label for="report-class-select" data-i18n="lbl_class">ថ្នាក់រៀន</label>
+                                    <select id="report-class-select" class="form-select">
+                                        <option value="">-- ជ្រើសរើសថ្នាក់រៀន --</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="report-type-select" data-i18n="lbl_report_type">ប្រភេទរបាយការណ៍</label>
+                                    <select id="report-type-select" class="form-select">
+                                        <option value="attendance" data-i18n="report_opt_attendance">របាយការណ៍វត្តមានសរុប (Attendance)</option>
+                                        <option value="grades" data-i18n="report_opt_grades">របាយការណ៍ពិន្ទុសរុប (Grades Sheet)</option>
+                                        <option value="all" data-i18n="report_opt_all">របាយការណ៍រួម (វត្តមាន & ពិន្ទុ)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="report-actions">
+                                <button class="btn btn-success btn-large" id="btn-export-report">
+                                    <i data-lucide="download"></i>
+                                    <span data-i18n="btn_export_csv">ទាញយកជា File CSV (សម្រាប់ Google Sheets/Excel)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="report-preview-card mt-4 d-none" id="report-preview-section">
+                            <div class="card-header">
+                                <h3 data-i18n="report_preview_title">មើលគំរូទិន្នន័យនាំចេញ (Preview)</h3>
+                                <span class="badge text-success" data-i18n="ready_export">រួចរាល់សម្រាប់ការទាញយក</span>
+                            </div>
+                            <div class="card-body scroll-x">
+                                <div id="report-preview-table-container"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: SETTINGS & ACCOUNTS (ADMIN ONLY / PROFILE) -->
+                <section id="view-settings" class="app-view">
+                    <div class="settings-grid">
+                        <!-- School Information Settings Card -->
+                        <div class="details-card admin-only">
+                            <div class="card-header">
+                                <h3 data-i18n="setting_school_info">ព័ត៌មានសាលារៀន & Logo</h3>
+                                <i data-lucide="school"></i>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="setting-school-name" data-i18n="lbl_school_name">ឈ្មោះសាលារៀន (School Name)</label>
+                                    <input type="text" id="setting-school-name" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-school-tagline" data-i18n="lbl_school_tagline">អត្ថបទរង/បាវចនា (Tagline)</label>
+                                    <input type="text" id="setting-school-tagline" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-school-logo" data-i18n="lbl_school_logo">រូបភាព Logo សាលារៀន (Image URL / Upload)</label>
+                                    <input type="text" id="setting-school-logo" class="form-input" placeholder="https://...">
+                                    <label style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">ឬ ជ្រើសរើសរូបភាពពីក្នុងកុំព្យូទ័រ (Upload from computer) ៖</label>
+                                    <input type="file" id="setting-school-logo-file" class="form-input" accept="image/*">
+                                    <div id="preview-school-logo" class="mt-2"></div>
+                                </div>
+                                <button class="btn btn-primary mt-4" id="btn-save-school-settings">
+                                    <i data-lucide="save"></i>
+                                    <span data-i18n="btn_save_settings">រក្សាទុកការប្រែប្រួល</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- My Profile & Password Security Card -->
+                        <div class="details-card">
+                            <div class="card-header">
+                                <h3 data-i18n="setting_security">គណនីខ្ញុំ & ពាក្យសម្ងាត់ (My Profile)</h3>
+                                <i data-lucide="shield-check"></i>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="setting-my-name" data-i18n="lbl_my_name">ឈ្មោះពេញ (Display Name)</label>
+                                    <input type="text" id="setting-my-name" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-my-avatar" data-i18n="lbl_my_avatar">រូបថត Profile (Image URL / Upload)</label>
+                                    <input type="text" id="setting-my-avatar" class="form-input" placeholder="https://...">
+                                    <label style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">ឬ ជ្រើសរើសរូបថតពីក្នុងកុំព្យូទ័រ (Upload from computer) ៖</label>
+                                    <input type="file" id="setting-my-avatar-file" class="form-input" accept="image/*">
+                                    <div id="preview-my-avatar" class="mt-2"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-username" data-i18n="lbl_username">ឈ្មោះអ្នកប្រើប្រាស់ (Username)</label>
+                                    <input type="text" id="setting-username" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-old-pass" data-i18n="lbl_old_pass">ពាក្យសម្ងាត់ចាស់ (Current Password)</label>
+                                    <input type="password" id="setting-old-pass" class="form-input" placeholder="••••••••">
+                                </div>
+                                <button class="btn btn-primary mt-4" id="btn-save-user-settings">
+                                    <i data-lucide="key"></i>
+                                    <span data-i18n="btn_update_password">ធ្វើបច្ចុប្បន្នភាព Profile</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Automatic Attendance Score Settings Card -->
+                        <div class="details-card style-grid-full">
+                            <div class="card-header">
+                                <h3><i data-lucide="award" style="vertical-align: middle; margin-right: 8px; color: #10b981;"></i> កំណត់ពិន្ទុវត្តមានស្វ័យប្រវត្តិ (Automatic Attendance Points Rules)</h3>
+                                <i data-lucide="calculator"></i>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-secondary mb-3" style="font-size:0.85rem;">
+                                    កំណត់ពិន្ទុដែលសិស្សទទួលបានស្វ័យប្រវត្តិ ពេលស្កេន QR វត្តមានចូលរៀន។ ពិន្ទុទាំងនេះនឹងរត់ចូលទៅក្នុងតារាងពិន្ទុរួម (Master Gradebook) ស្វ័យប្រវត្តិ!
+                                </p>
+                                <div class="filter-grid">
+                                    <div class="form-group">
+                                        <label for="setting-points-present">ពិន្ទុទទួលបាន ពេលមកទាន់ម៉ោង (Present Points)</label>
+                                        <input type="number" id="setting-points-present" class="form-input" value="1" step="0.1" min="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="setting-points-late">ពិន្ទុទទួលបាន ពេលមកយឺត (Late Points)</label>
+                                        <input type="number" id="setting-points-late" class="form-input" value="0.5" step="0.1" min="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="setting-points-excused">ពិន្ទុទទួលបាន ពេលមានច្បាប់ (Excused Points)</label>
+                                        <input type="number" id="setting-points-excused" class="form-input" value="0.5" step="0.1" min="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>ពិន្ទុទទួលបាន ពេលមិនមករៀន/អវត្តមាន (Absent Points)</label>
+                                        <input type="text" class="form-input" value="0 (០ ពិន្ទុ)" disabled style="background: var(--bg-secondary); cursor: not-allowed;">
+                                    </div>
+                                </div>
+                                <div class="form-group mt-2" style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="checkbox" id="setting-points-auto-sync" style="width: 18px; height: 18px; cursor: pointer;" checked>
+                                    <label for="setting-points-auto-sync" style="font-weight: 600; cursor: pointer; color: #10b981;">បើកដំណើការ បញ្ចូល និងគណនាពិន្ទុវត្តមាន ទៅក្នុងតារាងពិន្ទុ (Master Gradebook) ដោយស្វ័យប្រវត្តិ</label>
+                                </div>
+                                <button class="btn btn-primary mt-3" id="btn-save-points-settings">
+                                    <i data-lucide="save"></i>
+                                    <span>រក្សាទុកការកំណត់ពិន្ទុវត្តមាន</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Telegram Bot Settings Card -->
+                        <div class="details-card admin-only style-grid-full">
+                            <div class="card-header">
+                                <h3><i data-lucide="send" style="vertical-align: middle; margin-right: 8px; color: #0088cc;"></i> ការកំណត់ Telegram Bot (Telegram Notifications)</h3>
+                                <i data-lucide="bell"></i>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-secondary mb-3" style="font-size:0.85rem;">
+                                    កំណត់ព័ត៌មាន Telegram Bot ដើម្បីផ្ញើសារដំណឹងវត្តមានសិស្ស (វត្តមាន / យឺត) ទៅកាន់ Telegram Channel ឬ Telegram Chat ID របស់អាណាព្យាបាលដោយស្វ័យប្រវត្តិ។
+                                </p>
+                                <div class="filter-grid">
+                                    <div class="form-group">
+                                        <label for="setting-telegram-token">Telegram Bot Token</label>
+                                        <input type="password" id="setting-telegram-token" class="form-input" placeholder="7123456789:AAE... (បានមកពី @BotFather)">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="setting-telegram-chatid">Telegram Chat ID / Channel Username</label>
+                                        <input type="text" id="setting-telegram-chatid" class="form-input" placeholder="@my_school_channel ឬ -10012345678">
+                                    </div>
+                                </div>
+                                <div class="form-group mt-2" style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="checkbox" id="setting-telegram-enable" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <label for="setting-telegram-enable" style="font-weight: 600; cursor: pointer;">បើកដំណើការផ្ញើសារ Telegram Alert ដោយស្វ័យប្រវត្តិ ពេលស្កេន QR</label>
+                                </div>
+                                <div class="form-group mt-2" style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="checkbox" id="setting-telegram-auto-absent" style="width: 18px; height: 18px; cursor: pointer;" checked>
+                                    <label for="setting-telegram-auto-absent" style="font-weight: 600; cursor: pointer; color: #0088cc;">បើកដំណើការផ្ញើសារអវត្តមានសរុបស្វ័យប្រវត្តិ ពេលដល់ម៉ោងចេញរៀន (Auto Send Absent Summary after Class End Time)</label>
+                                </div>
+                                <div class="mt-3" style="display: flex; gap: 12px; flex-wrap: wrap;">
+                                    <button class="btn btn-primary" id="btn-save-telegram-settings">
+                                        <i data-lucide="save"></i>
+                                        <span>រក្សាទុកការកំណត់ Telegram</span>
+                                    </button>
+                                    <button class="btn btn-secondary" id="btn-test-telegram">
+                                        <i data-lucide="send"></i>
+                                        <span>ធ្វើតេស្តផ្ញើសារ (Test Send)</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Admin Teacher Account Management Card -->
+                        <div class="details-card admin-only style-grid-full">
+                            <div class="card-header">
+                                <h3 data-i18n="setting_user_management">គ្រប់គ្រងគណនីគ្រូបង្រៀន (Teacher Account Management)</h3>
+                                <button class="btn btn-primary" id="btn-add-teacher-user">
+                                    <i data-lucide="user-plus"></i>
+                                    <span data-i18n="btn_add_teacher">បង្កើតគណនីគ្រូថ្មី</span>
+                                </button>
+                            </div>
+                            <div class="card-body scroll-x">
+                                <table class="students-table">
+                                    <thead>
+                                        <tr>
+                                            <th>រូបថត</th>
+                                            <th>ឈ្មោះគ្រូ</th>
+                                            <th>Username</th>
+                                            <th>តួនាទី (Role)</th>
+                                            <th>ថ្នាក់រៀនដែលគ្រប់គ្រង</th>
+                                            <th style="text-align: right;">សកម្មភាព</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="users-table-body">
+                                        <!-- Users populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: ADD / EDIT CLASS -->
+    <div class="modal" id="modal-class">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-class-title" data-i18n="modal_class_add_title">បង្កើតថ្នាក់រៀនថ្មី</h3>
+                <button class="modal-close" data-close-modal><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="input-class-id">
+                <div class="form-group">
+                    <label for="input-class-name" data-i18n="lbl_class_name">ឈ្មោះថ្នាក់រៀន / មុខវិជ្ជា</label>
+                    <input type="text" id="input-class-name" class="form-input" placeholder="ឧទាហរណ៍៖ ថ្នាក់ទី ១០អា (គណិតវិទ្យា)">
+                </div>
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label for="input-class-time">ម៉ោងចូលរៀន (Start Time)</label>
+                        <input type="time" id="input-class-time" class="form-input" value="07:00">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-class-end-time">ម៉ោងចេញរៀន (End Time)</label>
+                        <input type="time" id="input-class-end-time" class="form-input" value="08:00">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>ថ្ងៃសិក្សា (Study Days)</label>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; background: var(--bg-secondary); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <label style="font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><input type="checkbox" name="class-days" value="1" checked> ចន្ទ</label>
+                        <label style="font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><input type="checkbox" name="class-days" value="2" checked> អង្គារ</label>
+                        <label style="font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><input type="checkbox" name="class-days" value="3" checked> ពុធ</label>
+                        <label style="font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><input type="checkbox" name="class-days" value="4" checked> ព្រហស្បតិ៍</label>
+                        <label style="font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><input type="checkbox" name="class-days" value="5" checked> សុក្រ</label>
+                        <label style="font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><input type="checkbox" name="class-days" value="6"> សៅរ៍</label>
+                        <label style="font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><input type="checkbox" name="class-days" value="0"> អាទិត្យ</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="input-class-teacher">ឈ្មោះគ្រូបង្រៀន (Teacher Name)</label>
+                    <input type="text" id="input-class-teacher" class="form-input" placeholder="លោកគ្រូ/អ្នកគ្រូ...">
+                </div>
+                <div class="form-group">
+                    <label for="input-class-desc" data-i18n="lbl_class_desc">ការពិពណ៌នាបន្ថែម</label>
+                    <input type="text" id="input-class-desc" class="form-input" placeholder="ព័ត៌មានបន្ថែម...">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-close-modal data-i18n="btn_cancel">បោះបង់</button>
+                <button class="btn btn-primary" id="btn-save-class" data-i18n="btn_save">រក្សាទុក</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT STUDENT -->
+    <div class="modal" id="modal-student">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-student-title" data-i18n="modal_student_add_title">បន្ថែមសិស្សថ្មី</h3>
+                <button class="modal-close" data-close-modal><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="input-student-mode" value="add">
+                <div class="form-group">
+                    <label for="input-student-id" data-i18n="lbl_student_id">លេខសម្គាល់សិស្ស (Student ID - Unique)</label>
+                    <input type="text" id="input-student-id" class="form-input" placeholder="STU001">
+                </div>
+                <div class="form-group">
+                    <label for="input-student-name" data-i18n="lbl_student_name">គោត្តនាម-នាមសិស្ស (ឈ្មោះពេញ)</label>
+                    <input type="text" id="input-student-name" class="form-input" placeholder="បញ្ចូលឈ្មោះសិស្ស...">
+                </div>
+                <div class="form-group">
+                    <label for="input-student-gender" data-i18n="lbl_gender">ភេទ</label>
+                    <select id="input-student-gender" class="form-select">
+                        <option value="ប្រុស">ប្រុស (Male)</option>
+                        <option value="ស្រី">ស្រី (Female)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="input-student-phone" data-i18n="lbl_guardian_phone">លេខទូរស័ព្ទអាណាព្យាបាល</label>
+                    <input type="text" id="input-student-phone" class="form-input" placeholder="012 345 678">
+                </div>
+                <div class="form-group">
+                    <label for="input-student-dob" data-i18n="lbl_dob">ថ្ងៃខែឆ្នាំកំណើត</label>
+                    <input type="date" id="input-student-dob" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="input-student-photo" data-i18n="lbl_student_photo">រូបថតសិស្ស (Image URL / Upload)</label>
+                    <input type="text" id="input-student-photo" class="form-input" placeholder="https://...">
+                    <label style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">ឬ ជ្រើសរើសរូបថតសិស្សពីក្នុងកុំព្យូទ័រ (Upload from computer) ៖</label>
+                    <input type="file" id="input-student-photo-file" class="form-input" accept="image/*">
+                    <div id="preview-student-photo" class="mt-2"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-close-modal data-i18n="btn_cancel">បោះបង់</button>
+                <button class="btn btn-primary" id="btn-save-student" data-i18n="btn_save">រក្សាទុកសិស្ស</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT TEACHER USER -->
+    <div class="modal" id="modal-teacher-user">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-user-title" data-i18n="modal_user_add_title">បង្កើតគណនីគ្រូថ្មី</h3>
+                <button class="modal-close" data-close-modal><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="input-user-id">
+                <div class="form-group">
+                    <label for="input-user-fullname" data-i18n="lbl_user_fullname">ឈ្មោះពេញរបស់គ្រូ</label>
+                    <input type="text" id="input-user-fullname" class="form-input" placeholder="លោកគ្រូ/អ្នកគ្រូ...">
+                </div>
+                <div class="form-group">
+                    <label for="input-user-name" data-i18n="lbl_username">Username</label>
+                    <input type="text" id="input-user-name" class="form-input" placeholder="teacher1">
+                </div>
+                <div class="form-group">
+                    <label for="input-user-pass" data-i18n="lbl_password">Password</label>
+                    <input type="password" id="input-user-pass" class="form-input" placeholder="123">
+                </div>
+                <div class="form-group">
+                    <label for="input-user-avatar" data-i18n="lbl_my_avatar">រូបថត Profile (Image URL / Upload)</label>
+                    <input type="text" id="input-user-avatar" class="form-input" placeholder="https://...">
+                    <label style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">ឬ ជ្រើសរើសរូបថតពីក្នុងកុំព្យូទ័រ (Upload from computer) ៖</label>
+                    <input type="file" id="input-user-avatar-file" class="form-input" accept="image/*">
+                    <div id="preview-user-avatar" class="mt-2"></div>
+                </div>
+                <div class="form-group">
+                    <label for="input-user-class" data-i18n="lbl_assigned_class">ថ្នាក់រៀនដែលត្រូវគ្រប់គ្រង</label>
+                    <select id="input-user-class" class="form-select">
+                        <!-- Populated via JS -->
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-close-modal data-i18n="btn_cancel">បោះបង់</button>
+                <button class="btn btn-primary" id="btn-save-teacher-user" data-i18n="btn_save">រក្សាទុក</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: IMPORT STUDENTS -->
+    <div class="modal" id="modal-import-students">
+        <div class="modal-content" style="width: 600px; max-width: 95%;">
+            <div class="modal-header">
+                <h3 data-i18n="modal_import_title">នាំចូលបញ្ជីឈ្មោះសិស្ស (Import Students)</h3>
+                <button class="modal-close" data-close-modal><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-secondary" style="font-size: 0.8rem; margin-bottom: 12px;" data-i18n="import_instruction">
+                    លោកគ្រូ-អ្នកគ្រូអាចចម្លង (Copy) ទិន្នន័យពី Excel/Google Sheets រួចយកមកផាស (Paste) ក្នុងប្រអប់ខាងក្រោម ឬអូសទម្លាក់ឯកសារ CSV។
+                </p>
+                
+                <div class="form-group">
+                    <label for="input-import-paste" style="font-size: 0.8rem; font-weight: bold;" data-i18n="import_paste_lbl">
+                        ផាស (Paste) ទិន្នន័យសិស្សពី Excel (ជួរឈរ៖ លេខសម្គាល់, ឈ្មោះ, ភេទ, លេខទូរស័ព្ទ, ថ្ងៃកំណើត)៖
+                    </label>
+                    <textarea id="input-import-paste" rows="8" class="form-input" style="font-family: monospace; font-size: 0.85rem;" placeholder="STU001&#9;សុខ សុភ័ក្ត្រ&#9;ប្រុស&#9;012345678&#10;STU002&#9;ចាន់ មុន្នី&#9;ស្រី&#9;098765432"></textarea>
+                </div>
+                
+                <div class="form-group mt-4">
+                    <label for="input-import-file" style="font-size: 0.8rem; font-weight: bold;" data-i18n="import_file_lbl">ឬ ជ្រើសរើសឯកសារ CSV៖</label>
+                    <input type="file" id="input-import-file" class="form-input" accept=".csv">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-close-modal data-i18n="btn_cancel">បោះបង់</button>
+                <button class="btn btn-primary" id="btn-do-import" data-i18n="btn_import_execute">នាំចូលទិន្នន័យ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD ASSIGNMENT -->
+    <div class="modal" id="modal-add-assignment">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-i18n="modal_asg_title">បង្កើតការវាយតម្លៃ / កិច្ចការថ្មី</h3>
+                <button class="modal-close" data-close-modal><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="input-assignment-name" data-i18n="lbl_asg_name">ឈ្មោះកិច្ចការ ឬការប្រឡង</label>
+                    <input type="text" id="input-assignment-name" class="form-input" placeholder="ឧទាហរណ៍៖ កិច្ចការផ្ទះទី១">
+                </div>
+                <div class="form-group">
+                    <label for="input-assignment-max" data-i18n="lbl_asg_max">ពិន្ទុអតិបរមា</label>
+                    <input type="number" id="input-assignment-max" class="form-input" value="10" min="1">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-close-modal data-i18n="btn_cancel">បោះបង់</button>
+                <button class="btn btn-primary" id="btn-save-assignment" data-i18n="btn_save">រក្សាទុក</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ABSENT STUDENTS SUMMARY TELEGRAM ALERT -->
+    <div class="modal" id="modal-absent-summary">
+        <div class="modal-content" style="width: 620px; max-width: 95%;">
+            <div class="modal-header">
+                <h3><i data-lucide="send" style="vertical-align: middle; margin-right: 8px; color: #0088cc;"></i> ផ្ញើសារសរុបអវត្តមានទៅ Telegram (Absent Summary Broadcast)</h3>
+                <button class="modal-close" data-close-modal><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-secondary mb-3" style="font-size: 0.85rem;">
+                    ខាងក្រោមនេះជាសារសរុបបញ្ជីឈ្មោះសិស្សដែលអវត្តមានថ្ងៃនេះ សម្រាប់ផ្ញើជូនអាណាព្យាបាលក្នុង Telegram តែម្ដង (1-Click Broadcast) ៖
+                </p>
+                <div class="form-group">
+                    <label for="textarea-absent-summary-msg" style="font-weight: bold; font-size: 0.85rem;">ខ្លឹមសារសារសរុប (Message Preview) ៖</label>
+                    <textarea id="textarea-absent-summary-msg" rows="12" class="form-input" style="font-family: monospace; font-size: 0.85rem; line-height: 1.5; background: var(--bg-secondary);"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-close-modal>បោះបង់</button>
+                <button class="btn btn-primary" id="btn-send-absent-telegram-now" style="background: #0088cc; border-color: #0088cc;">
+                    <i data-lucide="send"></i>
+                    <span>ផ្ញើទៅ Telegram ភ្លាមៗ (Send Now)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRINT VIEW FOR QR CARDS -->
+    <div id="print-qr-cards-container" class="print-only"></div>
+
+    <script src="app.js?v=9999"></script>
+</body>
+</html>
